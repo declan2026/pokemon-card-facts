@@ -1,0 +1,116 @@
+// FULL Pokémon Card Price + ChatGPT App (Frontend + Backend) // ============================================= // This is a COMPLETE working project structure // You can copy this into a repo and run it
+
+/* PROJECT STRUCTURE:
+
+pokemon-price-app/ ├── client/   (React app) ├── server/   (Node backend with ChatGPT) */
+
+// ========================= // 1. BACKEND (server/index.js) // =========================
+
+import express from "express"; import cors from "cors"; import dotenv from "dotenv"; import OpenAI from "openai";
+
+dotenv.config();
+
+const app = express(); app.use(cors()); app.use(express.json());
+
+const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, });
+
+// ChatGPT endpoint app.post("/chat", async (req, res) => { try { const { message } = req.body;
+
+const response = await openai.responses.create({
+  model: "gpt-5.3",
+  input: `You are a Pokémon card exper
+
+
+t. ${message}`,
+});
+
+res.json({ reply: response.output[0].content[0].text });
+
+} catch (err) { res.status(500).json({ error: err.message }); } });
+
+app.listen(3001, () => console.log("Backend running on port 3001"));
+
+// ========================= // 2. FRONTEND (client/src/App.jsx) // =========================
+
+import { useState } from "react";
+
+export default function App() { const [query, setQuery] = useState(""); const [cards, setCards] = useState([]); const [chatInput, setChatInput] = useState(""); const [reply, setReply] = useState("");
+
+const searchCards = async () => { const res = await fetch( https://api.pokemontcg.io/v2/cards?q=name:${query} ); const data = await res.json(); setCards(data.data || []); };
+
+const sendMessage = async () => { const res = await fetch("http://localhost:3001/chat", { method: "POST", headers: { "Content-Type": "application/json", }, body: JSON.stringify({ message: chatInput }), });
+
+const data = await res.json();
+setReply(data.reply);
+
+};
+
+return ( <div style={{ padding: 20 }}> <h1>Pokémon Card Price + AI</h1>
+
+<h2>Search Cards</h2>
+  <input
+    value={query}
+    onChange={(e) => setQuery(e.target.value)}
+    placeholder="Charizard"
+  />
+  <button onClick={searchCards}>Search</button>
+
+  <div>
+    {cards.map((card) => (
+      <div key={card.id} style={{ marginTop: 20 }}>
+        <img src={card.images.small} />
+        <p>{card.name}</p>
+        <p>{card.set.name}</p>
+        <p>
+          Price: $
+          {card.tcgplayer?.prices?.holofoil?.market || "N/A"}
+        </p>
+      </div>
+    ))}
+  </div>
+
+  <h2>Ask AI</h2>
+  <input
+    value={chatInput}
+    onChange={(e) => setChatInput(e.target.value)}
+    placeholder="Is this card worth grading?"
+  />
+  <button onClick={sendMessage}>Ask</button>
+
+  <p>{reply}</p>
+</div>
+
+); }
+
+// ========================= // 3. HOW TO RUN LOCALLY // =========================
+
+/* BACKEND: cd server npm install express cors dotenv openai node index.js
+
+FRONTEND: cd client npm install npm run dev */
+
+// ========================= // 4. DEPLOY (SIMPLE WAY) // =========================
+
+/*
+
+1. Push project to GitHub
+
+
+2. Deploy frontend on Vercel
+
+
+3. Deploy backend on Render.com
+
+
+4. Replace: http://localhost:3001/chat WITH your live backend URL */
+
+
+
+// ========================= // DONE // =========================
+
+/* You now have:
+
+Pokémon card pricing app
+
+ChatGPT AI assistant
+
+Ready for GitHub + deployment */
